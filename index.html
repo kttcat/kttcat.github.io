@@ -14,7 +14,7 @@
 body{margin:0;background:var(--deep);color:var(--paper);font-family:"Archivo","Noto Sans TC",sans-serif;overflow-x:clip}
 ::selection{background:var(--paper);color:var(--field)}
 .track{height:2200svh;position:relative}
-.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--field)}
+.stage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;background:var(--field)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .overlay{position:absolute;inset:0;pointer-events:none;visibility:hidden;display:flex;padding:clamp(18px,4.5vw,56px);z-index:10}
 .blk{opacity:0;will-change:transform,opacity}
@@ -47,7 +47,7 @@ body{margin:0;background:var(--deep);color:var(--paper);font-family:"Archivo","N
 .wipe a{pointer-events:auto;color:var(--field);font-family:"Space Mono",monospace;font-weight:700;border-bottom:3px solid var(--field);text-decoration:none}
 .wipe button{margin-top:28px;font-family:"Space Mono",monospace;letter-spacing:.2em;text-transform:uppercase;background:transparent;border:3px solid var(--field);padding:12px 26px;cursor:pointer}
 .wipe button:hover{background:var(--field);color:var(--paper)}
-@media(max-width:620px){.pillars{grid-template-columns:1fr}.ov-right{justify-content:flex-start}.panel::before,.panel::after{display:none}}
+@media(max-width:620px){.mark{font-size:19vw}.job{font-size:15px}.lead{font-size:18px}.overlay{padding:76px 16px 28px}.works a{flex-direction:column;gap:4px}.works small{text-align:left}.pillars{grid-template-columns:1fr}.ov-right{justify-content:flex-start}.panel{width:100%;max-width:none}.panel::before,.panel::after{display:none}.nav{left:10px;right:10px}.nav button{flex:1;padding:8px 2px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.track{height:auto}.stage{position:relative;height:auto;min-height:100dvh}.overlay{position:relative;visibility:visible}.blk{opacity:1}.wipe{position:relative;transform:none}}
 .nav{position:absolute;top:max(16px,env(safe-area-inset-top));left:clamp(14px,3.5vw,34px);z-index:40;display:flex;border:2.5px solid var(--paper);background:var(--field)}.nav button{appearance:none;border:0;background:transparent;color:var(--paper);font-family:"Space Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:8px 11px;cursor:pointer}.nav button+button{border-left:2.5px solid var(--paper)}.nav button:hover{background:var(--paper);color:var(--field)}.gh{pointer-events:auto;color:var(--paper);font-family:"Space Mono",monospace;font-size:12px;border-bottom:3px solid var(--aux);text-decoration:none}
 </style>
@@ -92,7 +92,7 @@ strands=new THREE.Group();
 for(let s=0;s<6;s++){const pts=[];for(let i=0;i<=80;i++){const t=i/80;pts.push(new THREE.Vector3(Math.sin(t*9+s)*3+(s-2.5)*2.4,-7+t*14,-4-t*22));}
 strands.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:s===0?0xFFD60A:0x9c9c96,transparent:true,opacity:.65})));}
 scene.add(strands);
-const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
+const resize=()=>{const st=document.querySelector('.stage'),w=st.clientWidth,h=st.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?72:55;camera.updateProjectionMatrix()};addEventListener('orientationchange',()=>setTimeout(resize,300));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 addEventListener('resize',resize);resize();
 }catch(e){/* CDN fallback: overlays still run */}})();
 function frame(){
@@ -104,7 +104,7 @@ const w=smooth(.84,1,p);wipe.style.transform=`translateY(${(1-w)*101}%)`;
 if(renderer){const t=performance.now()*.00008;
 points.rotation.y=t+p*2.4;points.rotation.x=p*.7;points.position.z=-p*8;
 lines.rotation.y=p*.35;strands.rotation.y=-p*1.2;strands.position.y=Math.sin(p*9)*1.2;
-camera.position.set(Math.sin(p*5)*3,Math.cos(p*4)*1.5,18-p*10);camera.lookAt(0,0,-6);
+const portrait=innerWidth<innerHeight;camera.position.set(Math.sin(p*5)*3,Math.cos(p*4)*1.5,(portrait?26:18)-p*10);camera.lookAt(0,0,-6);
 renderer.render(scene,camera);}
 requestAnimationFrame(frame);}
 frame();
