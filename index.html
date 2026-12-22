@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>kttc. — 開源創作者 / open source builder</title>
+<meta name="description" content="kttc. 開源創作者，open source builder。在 GitHub 做互動 3D 世界、遊戲機制與驗證工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Space+Mono:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--field:#0b0b0b;--deep:#060606;--paper:#f5f5f2;--soft:#c9c9c2;--mute:#9c9c96;--aux:#FFD60A}
+*{box-sizing:border-box}html{background:var(--deep);overflow-x:clip}
+body{margin:0;background:var(--deep);color:var(--paper);font-family:"Archivo","Noto Sans TC",sans-serif;overflow-x:clip}
+::selection{background:var(--paper);color:var(--field)}
+.track{height:2200svh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--field)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;pointer-events:none;visibility:hidden;display:flex;padding:clamp(18px,4.5vw,56px);z-index:10}
+.blk{opacity:0;will-change:transform,opacity}
+.tag{display:inline-flex;gap:10px;align-items:center;font-family:"Space Mono",monospace;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.tag b{background:var(--paper);color:var(--field);padding:3px 8px 2px}
+.panel{background:rgba(8,8,8,.82);border:3px solid var(--paper);padding:clamp(18px,3.4vw,30px);max-width:620px;position:relative}
+.panel::before,.panel::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--field);border:3px solid var(--paper)}
+.panel::before{top:-8px;left:-8px}.panel::after{bottom:-8px;right:-8px}
+.lead{margin:0;font-size:clamp(20px,3.6vw,30px);font-weight:800;line-height:1.45}
+.ov-title{flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding-bottom:clamp(56px,12vh,118px)}
+.mark{font-size:clamp(72px,16vw,168px);font-weight:900;letter-spacing:-.03em;line-height:.95}
+.mark span{color:var(--aux)}
+.job{margin:18px 0 0;background:var(--paper);color:var(--field);font-weight:800;font-size:clamp(16px,3.2vw,25px);padding:7px 16px 6px}
+.en{font-family:"Space Mono",monospace;color:var(--mute);letter-spacing:.24em;text-transform:uppercase;font-size:11.5px;margin:16px 0 0}
+.ov-left{align-items:flex-end;justify-content:flex-start}
+.ov-right{align-items:center;justify-content:flex-end}
+.ov-center{align-items:center;justify-content:center}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.pillar{border:3px solid var(--paper);padding:16px}.pillar b{display:block;font-size:18px}.pillar small{color:var(--mute)}
+.works{list-style:none;padding:0;margin:18px 0 0;border-top:3px solid var(--paper)}
+.works li{border-bottom:3px solid var(--paper)}
+.works a{pointer-events:auto;display:flex;justify-content:space-between;gap:20px;padding:18px 4px;color:var(--paper);text-decoration:none}
+.works a:hover{background:var(--paper);color:var(--field);padding-left:12px}
+.works b{font-size:20px}.works small{color:var(--mute);font-family:"Space Mono",monospace;text-align:right}
+.progress{position:absolute;left:0;top:0;bottom:0;width:3px;background:#2b2b2b;z-index:20}
+.progress span{display:block;width:100%;height:100%;background:var(--paper);transform:scaleY(0);transform-origin:top}
+.hint{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.24em;color:var(--mute);z-index:20}
+.wipe{position:absolute;inset:0;background:var(--paper);color:var(--field);transform:translateY(101%);display:flex;align-items:center;justify-content:center;border-top:4px solid var(--field);z-index:30;text-align:center;padding:24px}
+.wipe .mark{font-size:clamp(56px,12vw,120px)}
+.wipe a{pointer-events:auto;color:var(--field);font-family:"Space Mono",monospace;font-weight:700;border-bottom:3px solid var(--field);text-decoration:none}
+.wipe button{margin-top:28px;font-family:"Space Mono",monospace;letter-spacing:.2em;text-transform:uppercase;background:transparent;border:3px solid var(--field);padding:12px 26px;cursor:pointer}
+.wipe button:hover{background:var(--field);color:var(--paper)}
+@media(max-width:620px){.pillars{grid-template-columns:1fr}.ov-right{justify-content:flex-start}.panel::before,.panel::after{display:none}}
+@media(prefers-reduced-motion:reduce){.track{height:auto}.stage{position:relative;height:auto;min-height:100dvh}.overlay{position:relative;visibility:visible}.blk{opacity:1}.wipe{position:relative;transform:none}}
+.nav{position:absolute;top:max(16px,env(safe-area-inset-top));left:clamp(14px,3.5vw,34px);z-index:40;display:flex;border:2.5px solid var(--paper);background:var(--field)}.nav button{appearance:none;border:0;background:transparent;color:var(--paper);font-family:"Space Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:8px 11px;cursor:pointer}.nav button+button{border-left:2.5px solid var(--paper)}.nav button:hover{background:var(--paper);color:var(--field)}.gh{pointer-events:auto;color:var(--paper);font-family:"Space Mono",monospace;font-size:12px;border-bottom:3px solid var(--aux);text-decoration:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div class="track" id="track"><div class="stage">
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav class="nav"><button data-f="0">Top</button><button data-f="0.29">Profile</button><button data-f="0.52">Pillars</button><button data-f="0.74">Works</button><button data-f="1">Now</button></nav><div class="progress"><span id="bar"></span></div>
+<section class="overlay ov-title" data-win="-0.05,0.17"><div class="blk"><p class="tag"><b>01</b> kttcat on GitHub</p><h1 class="mark" style="margin:0">kttc<span>.</span></h1><p class="job">開源創作者</p><p class="en">open source builder</p><p><a class="gh" href="https://github.com/kttcat">github.com/kttcat</a></p></div></section>
+<section class="overlay ov-left" data-win="0.18,0.40"><div class="blk panel"><p class="tag"><b>02</b> Profile</p><p class="lead">在 GitHub 做互動 3D 世界、遊戲機制與驗證工具。把人連結起來，讓原本不會相遇的人因作品而相遇。</p></div></section>
+<section class="overlay ov-right" data-win="0.41,0.63"><div class="blk panel"><p class="tag"><b>03</b> Pillars</p><div class="pillars"><div class="pillar"><b>3D 世界</b><small>互動城市與空間</small></div><div class="pillar"><b>遊戲機制</b><small>規則、任務、互動</small></div><div class="pillar"><b>驗證工具</b><small>規格與證據</small></div></div></div></section>
+<section class="overlay ov-center" data-win="0.64,0.84"><div class="blk panel" style="max-width:880px;width:100%"><p class="tag"><b>04</b> Works / Contributions</p><ul class="works">
+<li><a href="https://github.com/kttcat"><b>GitHub — kttcat</b><small>作品與開源貢獻</small></a></li>
+<li><a href="https://github.com/waterdolphinkiller/sao-100-floors"><b>SAO 100 Floors — 第 7 層</b><small>賠率即情報</small></a></li>
+<li><a href="https://github.com/waterdolphinkiller/the-seed"><b>the-seed</b><small>共用世界規格協作</small></a></li></ul></div></section>
+<div class="hint" id="hint">SCROLL</div>
+<div class="wipe" id="wipe"><div><div class="mark">kttc<span>.</span></div><p class="job">開源創作者</p><p><a href="https://github.com/kttcat">github.com/kttcat</a></p><button id="top" type="button">Back to top</button></div></div>
+</div></div>
+<script>
+const track=document.getElementById('track'),bar=document.getElementById('bar'),hint=document.getElementById('hint'),wipe=document.getElementById('wipe');
+const overlays=[...document.querySelectorAll('.overlay')].map(el=>({el,blk:el.querySelector('.blk'),win:el.dataset.win.split(',').map(Number)}));
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+let renderer,scene,camera,points,lines,strands;
+(async()=>{try{const THREE=await import('three');
+renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0b0b);scene.fog=new THREE.Fog(0x0b0b0b,18,70);
+camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+// bead cloud: dot-line-plane nodes in a loose sphere
+const N=2600,pos=new Float32Array(N*3);
+for(let i=0;i<N;i++){const r=7+Math.random()*5,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);
+pos.set([r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.72,r*Math.sin(ph)*Math.sin(th)],i*3);}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+points=new THREE.Points(g,new THREE.PointsMaterial({color:0xf5f5f2,size:.09,transparent:true,opacity:.9}));
+scene.add(points);
+// wireframe grid room
+const room=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(34,20,60,8,5,14)),new THREE.LineBasicMaterial({color:0x8a8a84,transparent:true,opacity:.28}));
+room.position.z=-18;scene.add(room);lines=room;
+// six silk strands
+strands=new THREE.Group();
+for(let s=0;s<6;s++){const pts=[];for(let i=0;i<=80;i++){const t=i/80;pts.push(new THREE.Vector3(Math.sin(t*9+s)*3+(s-2.5)*2.4,-7+t*14,-4-t*22));}
+strands.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:s===0?0xFFD60A:0x9c9c96,transparent:true,opacity:.65})));}
+scene.add(strands);
+const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+}catch(e){/* CDN fallback: overlays still run */}})();
+function frame(){
+const max=track.offsetHeight-innerHeight,p=clamp(scrollY/Math.max(1,max));
+bar.style.transform=`scaleY(${p})`;hint.style.opacity=1-smooth(.004,.03,p);
+for(const o of overlays){const[a,b]=o.win,t=smooth(a,a+.06,p)*(1-smooth(b-.06,b,p));
+o.el.style.visibility=t>0?'visible':'hidden';o.blk.style.opacity=t;o.blk.style.transform=`translateY(${(1-t)*36}px)`;}
+const w=smooth(.84,1,p);wipe.style.transform=`translateY(${(1-w)*101}%)`;
+if(renderer){const t=performance.now()*.00008;
+points.rotation.y=t+p*2.4;points.rotation.x=p*.7;points.position.z=-p*8;
+lines.rotation.y=p*.35;strands.rotation.y=-p*1.2;strands.position.y=Math.sin(p*9)*1.2;
+camera.position.set(Math.sin(p*5)*3,Math.cos(p*4)*1.5,18-p*10);camera.lookAt(0,0,-6);
+renderer.render(scene,camera);}
+requestAnimationFrame(frame);}
+frame();
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>scrollTo({top:+b.dataset.f*(track.offsetHeight-innerHeight),behavior:'smooth'}));
+document.getElementById('top').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+</script>
+<noscript><div style="padding:24px;background:#000;color:#fff">kttc. 開源創作者 — <a href="https://github.com/kttcat" style="color:#fff">github.com/kttcat</a></div></noscript></body>
+</html>
